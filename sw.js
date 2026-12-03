@@ -3,7 +3,7 @@
 // つながらない時はキャッシュから表示する。
 // ファイル構成を変えたら CACHE の番号を上げる。
 
-const CACHE = 'memotask-v5';
+const CACHE = 'memotask-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const ASSETS = [
   './app.js',
   './db.js',
   './markdown.js',
+  './sync.js',
+  './config.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

@@ -93,8 +93,8 @@ export function hardDelete(id) {
 }
 
 /**
- * 外部データ(バックアップJSONや、将来はサーバー)を取り込む。
- * 同じidなら updatedAt が新しい方を採用。採用した件数を返す。
+ * 外部データ(バックアップJSONやサーバー)を取り込む。
+ * 同じidなら updatedAt が新しい方を採用。採用したアイテムの配列を返す。
  */
 export async function merge(incoming) {
   const current = new Map((await getAll()).map((it) => [it.id, it]));
@@ -105,5 +105,5 @@ export async function merge(incoming) {
     if (!mine || it.updatedAt > mine.updatedAt) winners.push(it);
   }
   if (winners.length) await putMany(winners);
-  return winners.length;
+  return winners;
 }

@@ -1,4 +1,5 @@
 import * as db from './db.js';
+import * as sync from './sync.js';
 import { renderMarkdown, toggleCheckboxLine, escapeHtml } from './markdown.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -45,6 +46,7 @@ async function flushSaves() {
   try {
     await db.putMany(items);
     setSaveState('保存済み');
+    sync.markDirty(items);
   } catch (err) {
     console.error(err);
     setSaveState('保存に失敗しました');
@@ -83,7 +85,8 @@ function isEmpty(it) {
 function createItem(type, fields = {}) {
   const item = db.normalize({ id: db.uuid(), type, ...fields });
   state.items.push(item);
-  db.put(item);
+  // 空のまま作ったものは、何か書かれた時に保存処理から送信される
+  db.put(item).then(() => { if (!isEmpty(item)) sync.markDirty([item]); });
   return item;
 }
 
@@ -650,6 +653,11 @@ function closeEditor() {
 function discardIfEmpty(id) {
   const it = findItem(id);
   if (it && !it.deleted && isEmpty(it)) {
+    if (sync.signedIn()) {
+      // 他の端末へ送信済みかもしれないので、削除として伝える
+      touch(it, { deleted: true });
+      return;
+    }
     state.items = state.items.filter((x) => x.id !== id);
     pending.delete(id);
     db.hardDelete(id);
@@ -916,9 +924,119 @@ function togglePreview() {
   if (!state.preview) $('#ed-body').focus();
 }
 
+/* ---------- 同期 ---------- */
+
+/** 他の端末から届いた変更を画面に反映 */
+function applyRemote(changed) {
+  let editorChanged = false;
+  for (const raw of changed) {
+    const remote = db.normalize(raw);
+    const mine = findItem(remote.id);
+    if (!mine) state.items.push(remote);
+    else if (remote.updatedAt > mine.updatedAt) {
+      Object.assign(mine, remote);
+      if (mine.id === state.selectedId) editorChanged = true;
+    }
+  }
+  // 入力中でなければ、開いている編集画面も最新にする
+  const typing = document.activeElement?.closest?.('#editor');
+  if (editorChanged && !typing) editorItemId = null;
+  if (state.selectedId && findItem(state.selectedId)?.deleted) state.selectedId = null;
+  render();
+}
+
+function renderSync(s = sync.getStatus()) {
+  if (!sync.configured) return;
+  const inn = sync.signedIn();
+  $('#sync-in').hidden = !inn;
+  $('#sync-out').hidden = inn;
+  if (!inn) {
+    if (s.message) showSyncMsg(s.message, true);
+    return;
+  }
+  $('#sync-email-label').textContent = s.email;
+  $('#sync-dot').dataset.state = s.state;
+  const last = s.lastSyncAt ? new Date(s.lastSyncAt) : null;
+  const lastText = last ? `最後の同期: ${last.getMonth() + 1}/${last.getDate()} ${pad(last.getHours())}:${pad(last.getMinutes())}` : 'まだ同期していません';
+  const text = {
+    syncing: '同期しています…',
+    idle: `同期済み ・ ${lastText}`,
+    offline: `オフラインです。つながったら自動で同期します ・ ${lastText}`,
+    error: `同期できませんでした: ${s.message} ・ ${lastText}`,
+  }[s.state] || lastText;
+  $('#sync-status').textContent = text;
+}
+
+function showSyncMsg(text, isError = false) {
+  const el = $('#sync-msg');
+  el.hidden = !text;
+  el.textContent = text;
+  el.classList.toggle('error', isError);
+}
+
+function bindSync() {
+  if (!sync.configured) return;
+  $('#sync-section').hidden = false;
+  sync.setHooks({ beforeSync: flushSaves, onRemote: applyRemote, onStatus: renderSync });
+
+  const login = async (create) => {
+    const email = $('#sync-email').value.trim();
+    const password = $('#sync-password').value;
+    if (!/^\S+@\S+\.\S+$/.test(email)) { showSyncMsg('メールアドレスを入れてください', true); return; }
+    if (password.length < 6) { showSyncMsg('パスワードは6文字以上にしてください', true); return; }
+    $$('#sync-login, #sync-signup').forEach((b) => { b.disabled = true; });
+    showSyncMsg(create ? '登録しています…' : 'ログインしています…');
+    try {
+      const res = await sync.signIn(email, password, { create });
+      if (res?.needsConfirm) {
+        showSyncMsg(`${email} に確認メールを送りました。メールの中のリンクを開いてから、ここで「ログイン」を押してください(届くまで数分かかることがあります。迷惑メールフォルダも見てください)`);
+        return;
+      }
+      $('#sync-password').value = '';
+      showSyncMsg('');
+      toast(create ? '登録しました。これからは自動で同期します' : 'ログインしました。これからは自動で同期します');
+    } catch (err) {
+      showSyncMsg(sync.signedIn() ? `ログインしましたが同期に失敗しました: ${err.message}` : err.message, true);
+    } finally {
+      $$('#sync-login, #sync-signup').forEach((b) => { b.disabled = false; });
+      renderSync();
+    }
+  };
+  $('#sync-login').addEventListener('click', () => login(false));
+  $('#sync-signup').addEventListener('click', () => login(true));
+  // 設定画面の中で Enter を押しても画面が閉じないように
+  for (const id of ['#sync-email', '#sync-password']) {
+    $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); login(false); } });
+  }
+  $('#sync-now').addEventListener('click', () => { sync.syncNow().catch(() => {}); });
+  $('#sync-signout').addEventListener('click', async () => {
+    if (!confirm('この端末の同期をやめますか？(この端末のデータは消えません)')) return;
+    await sync.signOut();
+    renderSync();
+  });
+
+  // 開いた時・戻ってきた時・ネットにつながった時・30秒ごとに同期
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync.schedule(0); });
+  window.addEventListener('online', () => sync.schedule(0));
+  setInterval(() => { if (!document.hidden) sync.schedule(0); }, 30e3);
+  renderSync();
+  sync.schedule(0);
+}
+
+/** 確認メールのリンクから開かれた時のお知らせ(URLに付いた情報は消す) */
+function noticeFromEmailLink() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has('access_token') && !h.has('error')) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (h.has('error')) toast('確認リンクの期限が切れているか、使用済みです。アプリの設定から「ログイン」を試してください');
+  else toast('メールアドレスの確認ができました。PC・iPhoneそれぞれのアプリで、設定 →「ログイン」を押してください');
+}
+
 /* ---------- バックアップ ---------- */
 
 async function openSettings() {
+  renderSync();
+  showSyncMsg('');
   const info = $('#storage-info');
   const items = alive();
   info.textContent = `メモ ${items.filter((i) => i.type === 'note').length}件・タスク ${items.filter((i) => i.type === 'task').length}件`;
@@ -952,11 +1070,12 @@ async function importBackup(e) {
     const items = Array.isArray(data) ? data : data.items;
     if (!Array.isArray(items)) throw new Error('形式が違います');
     await flushSaves();
-    const n = await db.merge(items);
+    const winners = await db.merge(items);
+    sync.markDirty(winners);
     state.items = (await db.getAll()).map(db.normalize);
     $('#settings').close();
     render();
-    toast(`${n}件を取り込みました(同じものは新しい方を残しました)`);
+    toast(`${winners.length}件を取り込みました(同じものは新しい方を残しました)`);
   } catch (err) {
     console.error(err);
     toast(`読み込めませんでした: ${err.message}`);
@@ -995,6 +1114,8 @@ async function init() {
   if (history.state?.editor) history.replaceState(null, '');
   bindEvents();
   render();
+  bindSync();
+  noticeFromEmailLink();
 
   navigator.storage?.persist?.();
   if ('serviceWorker' in navigator && window.isSecureContext) {

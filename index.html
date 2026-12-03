@@ -169,8 +169,31 @@
         </button>
       </div>
       <p class="muted">ダークモードは端末の設定に合わせて自動で切り替わります。</p>
+      <section id="sync-section" hidden>
+        <h3>PC・iPhoneの同期</h3>
+        <div id="sync-out">
+          <p class="muted">同じメールアドレスとパスワードでログインした端末どうしが、自動で同じ内容になります(ログインは各端末で最初の1回だけ)。</p>
+          <div class="sync-form">
+            <input type="email" id="sync-email" placeholder="メールアドレス" autocomplete="username" inputmode="email">
+            <input type="password" id="sync-password" placeholder="パスワード(6文字以上)" autocomplete="current-password">
+            <div class="dialog-actions">
+              <button type="button" class="btn primary" id="sync-login">ログイン</button>
+              <button type="button" class="btn" id="sync-signup">はじめて使う(登録)</button>
+            </div>
+          </div>
+        </div>
+        <div id="sync-in" hidden>
+          <p class="sync-who"><span class="sync-dot" id="sync-dot"></span><span id="sync-email-label"></span></p>
+          <p class="muted" id="sync-status"></p>
+          <div class="dialog-actions">
+            <button type="button" class="btn" id="sync-now">今すぐ同期</button>
+            <button type="button" class="btn ghost" id="sync-signout">ログアウト</button>
+          </div>
+        </div>
+        <p class="sync-msg" id="sync-msg" hidden></p>
+      </section>
       <h3>バックアップ</h3>
-      <p class="muted">データはこの端末のブラウザ内に保存されています。PCとiPhoneの自動同期は次の段階で追加予定です。それまではバックアップ(JSON)の書き出し・読み込みで端末間を移せます。</p>
+      <p class="muted">データはこの端末のブラウザ内にも保存されています。念のための保存や、同期を使わずに端末間で移したい時は、バックアップ(JSON)の書き出し・読み込みを使えます。</p>
       <div class="dialog-actions">
         <button type="button" class="btn" id="export">バックアップを書き出す</button>
         <label class="btn">バックアップを読み込む<input type="file" id="import" accept="application/json,.json" hidden></label>

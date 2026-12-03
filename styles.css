@@ -513,6 +513,23 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .dialog-inner p { font-size: 14px; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .dialog-actions.end { justify-content: flex-end; }
+
+/* 同期 */
+.sync-form { display: grid; gap: 8px; margin-top: 8px; }
+.sync-form .dialog-actions { margin-top: 0; }
+.sync-form input {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--text);
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px;
+}
+.sync-form input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.sync-who { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-weight: 600; }
+.sync-dot { width: 10px; height: 10px; border-radius: 50%; background: #2fa66a; flex: none; }
+.sync-dot[data-state="syncing"] { background: var(--accent); animation: sync-pulse 1s ease-in-out infinite; }
+.sync-dot[data-state="offline"] { background: var(--muted); }
+.sync-dot[data-state="error"] { background: var(--danger); }
+@keyframes sync-pulse { 50% { opacity: .3; } }
+.sync-msg { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.sync-msg.error { color: var(--danger); }
 .shortcuts { font-size: 13px; padding-left: 1.2em; margin: 0; }
 
 .theme-picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
