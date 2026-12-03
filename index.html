@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MemoTask">
+  <title>MemoTask</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="themes.css">
+  <script>
+    // テーマを描画前に当てて、読み込み時のちらつきを防ぐ
+    try {
+      const t = JSON.parse(localStorage.getItem('memotask:prefs') || '{}').theme;
+      if (t) document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="app">
+    <!-- PCでは左サイドバー、iPhoneでは下部タブバー -->
+    <nav class="sidebar" aria-label="表示切替">
+      <div class="brand">MemoTask</div>
+      <button class="nav-btn" data-view="today">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        <span class="nav-label">今日</span><span class="count" data-count="today"></span>
+      </button>
+      <button class="nav-btn" data-view="week">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7 14.5h10"/></svg>
+        <span class="nav-label">今週</span><span class="count" data-count="week"></span>
+      </button>
+      <div class="nav-sep" aria-hidden="true"></div>
+      <button class="nav-btn" data-view="all">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="nav-label">すべて</span><span class="count" data-count="all"></span>
+      </button>
+      <button class="nav-btn" data-view="note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>
+        <span class="nav-label">メモ</span><span class="count" data-count="note"></span>
+      </button>
+      <button class="nav-btn" data-view="task">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+        <span class="nav-label">タスク</span><span class="count" data-count="task"></span>
+      </button>
+      <div class="side-groups" id="side-groups" aria-label="分類" hidden></div>
+      <div class="mini-cal side-cal" id="cal-side" aria-label="カレンダー"></div>
+      <button class="nav-btn settings-btn" id="open-settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        <span class="nav-label">設定</span>
+      </button>
+    </nav>
+
+    <section class="list-pane">
+      <header class="list-header">
+        <h1 class="view-title" id="view-title">すべて</h1>
+        <div class="new-buttons">
+          <button class="btn ghost icon-btn" id="toggle-group" title="分類ごとにまとめて表示" aria-label="分類ごとにまとめて表示" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
+          </button>
+          <button class="btn ghost cal-toggle" id="toggle-cal" title="カレンダー" aria-label="カレンダーの表示切替">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+          </button>
+          <button class="btn primary" id="new-note" title="新しいメモ (Alt+N)">＋ メモ</button>
+          <button class="btn primary" id="new-task" title="新しいタスク (Alt+T)">＋ タスク</button>
+        </div>
+      </header>
+      <p class="view-sub" id="view-sub" hidden></p>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" id="search" placeholder="検索" title="検索 ( / キー)" autocomplete="off">
+      </div>
+      <div class="mini-cal mobile-cal" id="cal-mobile" aria-label="カレンダー" hidden></div>
+      <div class="chips group-chips" id="group-chips" aria-label="分類" hidden></div>
+      <div class="chips" id="date-filter" hidden>
+        <button class="chip active" id="group-chip" title="分類の絞り込みを解除" hidden></button>
+        <button class="chip active" id="date-chip" title="日付の絞り込みを解除" hidden></button>
+      </div>
+      <div class="chips" id="task-filter" hidden>
+        <button class="chip" data-filter="open">未完了</button>
+        <button class="chip" data-filter="done">完了</button>
+        <button class="chip" data-filter="all">すべて</button>
+      </div>
+      <div class="chips tag-chips" id="tag-chips"></div>
+      <form class="quick-add" id="quick-add" hidden>
+        <input id="quick-add-input" placeholder="タスクを追加…  #タグ も書けます" autocomplete="off" enterkeyhint="done">
+      </form>
+      <ul class="list" id="list"></ul>
+      <p class="list-empty" id="list-empty" hidden></p>
+    </section>
+
+    <section class="editor-pane">
+      <div class="editor-empty" id="editor-empty">
+        <p>メモかタスクを選ぶか、新しく作成してください。</p>
+      </div>
+      <div class="editor" id="editor" hidden>
+        <div class="editor-toolbar">
+          <button class="btn ghost back-btn" id="back">‹ 戻る</button>
+          <span class="type-badge" id="type-badge"></span>
+          <span class="spacer"></span>
+          <span class="save-state" id="save-state"></span>
+          <button class="btn ghost" id="toggle-preview">プレビュー</button>
+          <button class="btn ghost danger" id="delete">削除</button>
+        </div>
+        <div class="editor-body">
+          <div class="title-row">
+            <input type="checkbox" class="done-check big" id="ed-done" aria-label="完了">
+            <input class="ed-title" id="ed-title" placeholder="タイトル" autocomplete="off">
+          </div>
+          <div class="meta-row">
+            <label class="group-field">
+              <span>分類</span>
+              <input id="ed-group" list="group-options" placeholder="企業名など" autocomplete="off">
+              <datalist id="group-options"></datalist>
+            </label>
+            <div class="plan-field" id="plan-field" role="group" aria-label="予定">
+              <span>予定</span>
+              <div class="seg">
+                <button type="button" data-plan="">なし</button>
+                <button type="button" data-plan="today">今日</button>
+                <button type="button" data-plan="week">今週</button>
+              </div>
+            </div>
+            <label class="due-field" id="due-field">
+              <span>期限</span>
+              <input type="date" id="ed-due">
+              <button type="button" class="clear-due" id="clear-due" title="期限を消す">×</button>
+              <span class="due-remaining" id="due-remaining" hidden></span>
+            </label>
+            <label class="tags-field">
+              <span>タグ</span>
+              <input id="ed-tags" placeholder="仕事 買い物 (スペース区切り)" autocomplete="off">
+            </label>
+          </div>
+          <textarea class="ed-body" id="ed-body" placeholder="本文 (Markdownが使えます: # 見出し、- 箇条書き、- [ ] チェック、**太字**)"></textarea>
+          <div class="md preview" id="ed-preview" hidden></div>
+          <p class="timestamps" id="timestamps"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="settings">
+    <form method="dialog" class="dialog-inner">
+      <h2>設定</h2>
+      <h3>テーマ</h3>
+      <div class="theme-picker" id="theme-picker">
+        <button type="button" class="theme-option" data-theme-choice="standard">
+          <span class="swatch" style="--sw-a:#4f6bed;--sw-b:#f6f7fb"></span>
+          <span>標準<small>白と青のシンプル</small></span>
+        </button>
+        <button type="button" class="theme-option" data-theme-choice="warm">
+          <span class="swatch" style="--sw-a:#d0693c;--sw-b:#f7f1e8"></span>
+          <span>やわらか<small>クリーム色・丸み</small></span>
+        </button>
+        <button type="button" class="theme-option" data-theme-choice="minimal">
+          <span class="swatch" style="--sw-a:#111111;--sw-b:#ffffff"></span>
+          <span>ミニマル<small>白黒・すっきり</small></span>
+        </button>
+        <button type="button" class="theme-option" data-theme-choice="pop">
+          <span class="swatch" style="--sw-a:#6c4cf5;--sw-b:#ff9cc6"></span>
+          <span>ポップ<small>タグごとに色分け</small></span>
+        </button>
+      </div>
+      <p class="muted">ダークモードは端末の設定に合わせて自動で切り替わります。</p>
+      <h3>バックアップ</h3>
+      <p class="muted">データはこの端末のブラウザ内に保存されています。PCとiPhoneの自動同期は次の段階で追加予定です。それまではバックアップ(JSON)の書き出し・読み込みで端末間を移せます。</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="export">バックアップを書き出す</button>
+        <label class="btn">バックアップを読み込む<input type="file" id="import" accept="application/json,.json" hidden></label>
+      </div>
+      <p class="muted" id="storage-info"></p>
+      <h3>ショートカット (PC)</h3>
+      <ul class="muted shortcuts">
+        <li><kbd>Alt</kbd>+<kbd>N</kbd> 新しいメモ / <kbd>Alt</kbd>+<kbd>T</kbd> 新しいタスク</li>
+        <li><kbd>/</kbd> 検索 / <kbd>Esc</kbd> 閉じる / <kbd>Ctrl</kbd>+<kbd>E</kbd> プレビュー切替</li>
+      </ul>
+      <div class="dialog-actions end"><button class="btn primary" value="close">閉じる</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden><span id="toast-text"></span><button class="btn ghost" id="toast-action"></button></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+/* テーマ。<html data-theme="..."> で切り替える。
+   standard(標準)は styles.css の :root がそのまま使われる。
+   各テーマ: 変数(ライト) → 変数(ダーク) → 部品ごとの見た目の違い */
+
+/* =========================================================
+   やわらか: クリーム色・丸ゴシック・カード型
+   ========================================================= */
+:root[data-theme="warm"] {
+  --bg: #f7f1e8;
+  --panel: #fffdf9;
+  --panel-2: #f1e8dc;
+  --text: #3b332b;
+  --muted: #8a7d6f;
+  --border: #eadfd0;
+  --accent: #d0693c;
+  --accent-soft: #fbe4d6;
+  --danger: #c9483b;
+  --warn: #b8740f;
+  --today: #b86a10;
+  --today-soft: #fcebd0;
+  --week: #5f7a3c;
+  --week-soft: #e6eed9;
+  --sun: #c9483b;
+  --sat: #4f7aa6;
+  --sidebar-bg: #f2e9dc;
+  --list-bg: var(--bg);
+  --editor-bg: var(--panel);
+  --toast-bg: #4a3f35;
+  --toast-accent: #ffc59e;
+  --shadow: 0 1px 2px rgb(90 60 30 / .06), 0 4px 14px rgb(90 60 30 / .07);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font: "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "BIZ UDPGothic", -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="warm"] {
+    --bg: #1f1a16;
+    --panel: #2a241f;
+    --panel-2: #352d27;
+    --text: #f1e7db;
+    --muted: #b3a493;
+    --border: #3d342c;
+    --accent: #ee9466;
+    --accent-soft: #4a3024;
+    --on-accent: #2a1a10;
+    --danger: #ff7a6b;
+    --warn: #f0b15a;
+    --today: #f0b15a;
+    --today-soft: #4a3a20;
+    --week: #a9c07f;
+    --week-soft: #34402a;
+    --sun: #ff8a7a;
+    --sat: #8fb3dc;
+    --sidebar-bg: #1a1612;
+    --toast-bg: #4a3f35;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25);
+  }
+}
+
+[data-theme="warm"] .list { padding: 2px 14px 16px; }
+[data-theme="warm"] .item {
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+}
+[data-theme="warm"] .item + .item { margin-top: 8px; }
+[data-theme="warm"] .item:hover { background: var(--panel); transform: translateY(-1px); }
+[data-theme="warm"] .item { transition: transform .15s; }
+[data-theme="warm"] .item.selected { background: var(--panel); box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+[data-theme="warm"] .search { background: var(--panel); box-shadow: var(--shadow); }
+[data-theme="warm"] .quick-add input { background: var(--panel); border: 1.5px dashed var(--border); }
+[data-theme="warm"] .editor-pane {
+  margin: 14px 14px 14px 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+[data-theme="warm"] .app { background: var(--bg); }
+[data-theme="warm"] .list-pane, [data-theme="warm"] .sidebar { border-right-color: transparent; }
+[data-theme="warm"] .nav-btn.active { background: var(--panel); box-shadow: var(--shadow); }
+[data-theme="warm"] .progress .bar { height: 8px; border-radius: 4px; width: 100px; background: var(--panel-2); }
+[data-theme="warm"] .chip { background: var(--panel); }
+[data-theme="warm"] .chip.active { background: var(--accent); }
+
+@media (max-width: 760px) {
+  [data-theme="warm"] .list { padding: 2px 16px; }
+  [data-theme="warm"] .item + .item { border-top: 0; margin-top: 8px; border-radius: var(--radius-sm); }
+  [data-theme="warm"] .item.selected { box-shadow: var(--shadow); }
+  [data-theme="warm"] .editor-pane { margin: 0; border-radius: 0; box-shadow: none; }
+  [data-theme="warm"] .mobile-cal { background: var(--panel); border: 0; box-shadow: var(--shadow); }
+}
+
+/* =========================================================
+   ミニマル: 白黒・細い線・色は大事な所だけ
+   ========================================================= */
+:root[data-theme="minimal"] {
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #f3f3f3;
+  --text: #111111;
+  --muted: #8c8c8c;
+  --border: #e8e8e8;
+  --accent: #111111;
+  --accent-soft: #f3f3f3;
+  --on-accent: #ffffff;
+  --danger: #d6342c;
+  --warn: #111111;
+  --today: #111111;
+  --today-soft: transparent;
+  --week: #6b6b6b;
+  --week-soft: transparent;
+  --sun: #8c8c8c;
+  --sat: #8c8c8c;
+  --sidebar-bg: #ffffff;
+  --toast-bg: #111111;
+  --toast-accent: #ffffff;
+  --radius: 4px;
+  --radius-sm: 4px;
+  --heading-weight: 600;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="minimal"] {
+    --bg: #0e0e0e;
+    --panel: #0e0e0e;
+    --panel-2: #1c1c1c;
+    --text: #ededed;
+    --muted: #8a8a8a;
+    --border: #262626;
+    --accent: #ededed;
+    --accent-soft: #1c1c1c;
+    --on-accent: #0e0e0e;
+    --danger: #ff5a50;
+    --warn: #ededed;
+    --today: #ededed;
+    --week: #a0a0a0;
+    --sidebar-bg: #0e0e0e;
+    --toast-bg: #ededed;
+    --toast-accent: #0e0e0e;
+  }
+  [data-theme="minimal"] .toast { color: #0e0e0e; }
+}
+
+[data-theme="minimal"] .view-title { letter-spacing: .04em; }
+[data-theme="minimal"] .brand { letter-spacing: .2em; font-size: 13px; text-transform: uppercase; }
+[data-theme="minimal"] .nav-btn.active { background: none; font-weight: 700; box-shadow: inset 2px 0 0 var(--accent); border-radius: 0; }
+[data-theme="minimal"] .item.selected { background: var(--panel-2); }
+[data-theme="minimal"] .item-title { font-weight: 500; }
+[data-theme="minimal"] .done-check { border-width: 1.5px; }
+[data-theme="minimal"] .plan-badge,
+[data-theme="minimal"] .due { background: none; border: 1px solid currentColor; font-weight: 500; padding: 0 5px; }
+[data-theme="minimal"] .due { border-color: var(--border); }
+[data-theme="minimal"] .due.overdue { border-color: var(--danger); }
+[data-theme="minimal"] .due.today, [data-theme="minimal"] .due.soon { border-color: var(--text); color: var(--text); }
+[data-theme="minimal"] .tag-pill { color: var(--muted); }
+[data-theme="minimal"] .search { background: none; border-bottom: 1px solid var(--border); border-radius: 0; }
+[data-theme="minimal"] .progress .bar { height: 2px; width: 120px; }
+[data-theme="minimal"] .chip { border-radius: var(--radius-sm); }
+[data-theme="minimal"] .cal-day { border-radius: 0; }
+[data-theme="minimal"] .cal-day.today { box-shadow: inset 0 -2px 0 var(--accent); }
+[data-theme="minimal"] .type-badge { border-radius: 0; }
+@media (max-width: 760px) {
+  [data-theme="minimal"] .nav-btn.active { box-shadow: none; }
+  [data-theme="minimal"] .view-title { font-size: 26px; }
+}
+
+/* =========================================================
+   ポップ: タグごとの色・グラデーション・弾むチェック
+   ========================================================= */
+:root[data-theme="pop"] {
+  --bg: #f4f2ff;
+  --panel: #ffffff;
+  --panel-2: #efecfb;
+  --text: #24213a;
+  --muted: #7a7694;
+  --border: #e5e1f7;
+  --accent: #6c4cf5;
+  --accent-soft: #ebe5ff;
+  --danger: #ef4444;
+  --warn: #e07800;
+  --today: #c76f00;
+  --today-soft: #ffefc2;
+  --week: #d6337a;
+  --week-soft: #ffe0ee;
+  --sun: #ef4444;
+  --sat: #2f80ed;
+  --sidebar-bg: #ffffff;
+  --list-bg: #fbfaff;
+  --toast-bg: #2a2156;
+  --toast-accent: #c9bbff;
+  --shadow: 0 2px 10px rgb(108 76 245 / .08);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --heading-weight: 800;
+  --grad: linear-gradient(120deg, #6c4cf5, #d6337a);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="pop"] {
+    --bg: #17142b;
+    --panel: #201c3a;
+    --panel-2: #2a2549;
+    --text: #eeeaff;
+    --muted: #a29dc4;
+    --border: #332d5a;
+    --accent: #9b85ff;
+    --accent-soft: #2f2766;
+    --on-accent: #ffffff;
+    --danger: #ff6b6b;
+    --warn: #ffb347;
+    --today: #ffc24a;
+    --today-soft: #3d3218;
+    --week: #ff6fae;
+    --week-soft: #46203a;
+    --sun: #ff7b7b;
+    --sat: #6fa8ff;
+    --sidebar-bg: #1b1733;
+    --list-bg: #1b1733;
+    --shadow: 0 2px 10px rgb(0 0 0 / .3);
+    --grad: linear-gradient(120deg, #8a6dff, #ff5c9d);
+  }
+}
+
+/* タグはタグ名から決まる色相(--tag-h)で色分け */
+[data-theme="pop"] .tag-pill {
+  color: hsl(var(--tag-h, 250) 65% 40%);
+  background: hsl(var(--tag-h, 250) 90% 94%);
+  padding: 0 7px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+[data-theme="pop"] .chip.tag {
+  border-color: transparent;
+  color: hsl(var(--tag-h, 250) 65% 38%);
+  background: hsl(var(--tag-h, 250) 90% 94%);
+  font-weight: 600;
+}
+[data-theme="pop"] .chip.tag.active { color: #fff; background: hsl(var(--tag-h, 250) 70% 52%); }
+@media (prefers-color-scheme: dark) {
+  [data-theme="pop"] .tag-pill,
+  [data-theme="pop"] .chip.tag { color: hsl(var(--tag-h, 250) 85% 78%); background: hsl(var(--tag-h, 250) 45% 24%); }
+  [data-theme="pop"] .chip.tag.active { color: #fff; background: hsl(var(--tag-h, 250) 60% 48%); }
+}
+
+[data-theme="pop"] .brand {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+  font-size: 19px;
+}
+[data-theme="pop"] .btn.primary { background: var(--grad); border: 0; box-shadow: 0 4px 12px rgb(108 76 245 / .3); }
+[data-theme="pop"] .nav-btn.active { background: var(--accent-soft); }
+[data-theme="pop"] .item.selected { background: var(--panel); box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+[data-theme="pop"] .item:hover { background: var(--panel); box-shadow: var(--shadow); }
+[data-theme="pop"] .progress .bar { height: 10px; width: 120px; border-radius: 5px; }
+[data-theme="pop"] .progress .bar > span { background: var(--grad); border-radius: 5px; }
+[data-theme="pop"] .done-check { border-width: 2.5px; border-color: var(--accent); }
+[data-theme="pop"] .done-check:checked { background: var(--grad); border-color: transparent; }
+[data-theme="pop"] .done-check.pop { animation: check-pop-big .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes check-pop-big {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.5) rotate(-12deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+[data-theme="pop"] .cal-day.selected { background: var(--grad); }
+[data-theme="pop"] .view-title[data-view="today"]::before { content: "☀️ "; }
+[data-theme="pop"] .view-title[data-view="week"]::before { content: "🗓️ "; }
+[data-theme="pop"] .view-title[data-view="note"]::before { content: "📝 "; }
+[data-theme="pop"] .view-title[data-view="task"]::before { content: "✅ "; }
+[data-theme="pop"] .view-title[data-view="all"]::before { content: "📚 "; }
+@media (max-width: 760px) {
+  [data-theme="pop"] .item.selected { box-shadow: none; }
+  [data-theme="pop"] .mobile-cal { background: var(--panel); border-color: transparent; box-shadow: var(--shadow); }
+}
